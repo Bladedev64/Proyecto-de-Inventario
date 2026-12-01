@@ -31,11 +31,14 @@ class Ventas:
         unidades = 0
         total = 0
         ids = []
+        nombres = []
         for producto, cantidad in lineas:
             unidades += cantidad
             total += producto.precio * cantidad
             ids.append((producto.producto_id, cantidad))
-        venta = Venta(None, unidades, medio_pago, round(total, 2), len(lineas))
+            nombres.append(f"{producto.nombre} x{cantidad}")
+        # guardo los nombres para que se vean aunque luego borren el producto
+        venta = Venta(None, unidades, medio_pago, round(total, 2), len(lineas), detalle=", ".join(nombres))
         try:
             self.db.registrarVenta(venta, ids)
         finally:

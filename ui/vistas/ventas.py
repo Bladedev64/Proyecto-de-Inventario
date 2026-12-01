@@ -50,8 +50,8 @@ class VistaVentas(Vista):
         # derecha el historial
         caja = tb.Labelframe(self, text="Todas las ventas", padding=14)
         caja.pack(side="left", fill="both", expand=True)
-        self.historial = Tabla(caja, [("#", 60, "w"), ("Fecha", 140, "w"), ("Unid.", 60, "e"),
-                                      ("Equipos", 80, "e"), ("Pago", 110, "w"), ("Total", 110, "e")],
+        self.historial = Tabla(caja, [("#", 50, "w"), ("Fecha", 120, "w"), ("Equipos", 300, "w"),
+                                      ("Unid.", 50, "e"), ("Pago", 90, "w"), ("Total", 100, "e")],
                                alto=14, vacio="Aún no hay ventas.")
         self.historial.pack(fill="both", expand=True)
         self.resumen = texto(caja, gris=True)
@@ -73,7 +73,9 @@ class VistaVentas(Vista):
         ventas = self.app.ventas.ventas
         filas = []
         for v in reversed(ventas):
-            valores = (f"#{v.venta_id}", fecha(v.fecha), v.cant_articulos, v.productos,
+            # las ventas viejas no guardaron los nombres
+            detalle = v.detalle or "—"
+            valores = (f"#{v.venta_id}", fecha(v.fecha), detalle, v.cant_articulos,
                        v.medio_pago, soles(v.total))
             filas.append((v.venta_id, valores, None))
         self.historial.cargar(filas)

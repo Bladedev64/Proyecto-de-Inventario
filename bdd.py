@@ -39,6 +39,11 @@ class BaseDatos:
             cur.fetchall()
             cur.execute("SELECT COUNT(*) FROM ventas")
             cur.fetchall()
+            # bases creadas antes no tienen la columna detalle, la agrego
+            cur.execute("SHOW COLUMNS FROM ventas LIKE 'detalle'")
+            if not cur.fetchall():
+                cur.execute("ALTER TABLE ventas ADD COLUMN detalle TEXT")
+                self.con.commit()
             cur.close()
         except mysql.connector.Error:
             self.cerrar()
@@ -100,7 +105,7 @@ class BaseDatos:
 
     def traerVentas(self):
         cur = self.con.cursor()
-        cur.execute("SELECT venta_id, cant_articulos, medio_pago, total, productos, fecha_registro "
+        cur.execute("SELECT venta_id, cant_articulos, medio_pago, total, productos, fecha_registro, detalle "
                     "FROM ventas ORDER BY venta_id")
         ventas = []
         for fila in cur.fetchall():
@@ -115,8 +120,9 @@ class BaseDatos:
             for producto_id, cantidad in lineas:
                 cur.execute("UPDATE productos SET cantidad_stock = cantidad_stock - %s WHERE producto_id = %s",
                             (cantidad, producto_id))
-            cur.execute("INSERT INTO ventas (cant_articulos, medio_pago, total, productos) VALUES (%s, %s, %s, %s)",
-                        (venta.cant_articulos, venta.medio_pago, venta.total, venta.productos))
+            cur.execute("INSERT INTO ventas (cant_articulos, medio_pago, total, productos, detalle) "
+                        "VALUES (%s, %s, %s, %s, %s)",
+                        (venta.cant_articulos, venta.medio_pago, venta.total, venta.productos, venta.detalle))
             self.con.commit()
         except mysql.connector.Error as err:
             self.con.rollback()

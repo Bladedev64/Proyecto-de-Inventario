@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS ventas (
     medio_pago VARCHAR(100) NOT NULL,
     total DOUBLE NOT NULL,
     productos INT NOT NULL,
+    detalle TEXT,
     fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
